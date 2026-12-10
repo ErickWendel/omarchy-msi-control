@@ -1,6 +1,7 @@
 #!/bin/bash
 # Narrow root helper for the MSI Control Omarchy plugin.
 # Only accepts fixed values; writes only msi-ec's shift_mode, fan_mode and cooler_boost.
+# cpu-power is read-only: it samples the RAPL package energy counter (root-only to read).
 set -eu
 EC=/sys/devices/platform/msi-ec
 [ -d "$EC" ] || { echo "msi-ec not loaded" >&2; exit 3; }
@@ -20,5 +21,16 @@ case "${1:-}" in
       on|off) echo "$2" > "$EC/cooler_boost" ;;
       *) echo "usage: $0 cooler-boost on|off" >&2; exit 2 ;;
     esac ;;
-  *) echo "usage: $0 profile <name> | cooler-boost on|off" >&2; exit 2 ;;
+  cpu-power)
+    zone=""
+    for z in /sys/class/powercap/intel-rapl:*; do
+      [ "$(cat "$z/name" 2>/dev/null)" = package-0 ] && { zone=$z; break; }
+    done
+    [ -n "$zone" ] || { echo "no RAPL package zone" >&2; exit 3; }
+    e1=$(cat "$zone/energy_uj"); t1=$(date +%s%N)
+    sleep 0.5
+    e2=$(cat "$zone/energy_uj"); t2=$(date +%s%N)
+    d=$(( e2 - e1 )); [ "$d" -lt 0 ] && d=$(( d + $(cat "$zone/max_energy_range_uj") ))
+    echo "cpu_uw=$(( d * 1000000000 / (t2 - t1) ))" ;;
+  *) echo "usage: $0 profile <name> | cooler-boost on|off | cpu-power" >&2; exit 2 ;;
 esac

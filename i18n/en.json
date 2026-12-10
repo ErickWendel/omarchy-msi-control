@@ -18,7 +18,7 @@
   "error.missing": "msi-ec isn't loaded",
   "error.failed": "Change failed",
   "subtitle": "%1 · %2C / %3T · Load %4",
-  "power.cpu": "CPU + iGPU",
+  "power.cpu": "CPU package",
   "power.gpu": "RTX GPU",
   "power.total": "Total",
   "watts": "%1 W",

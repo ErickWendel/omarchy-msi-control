@@ -9,10 +9,12 @@ if [ -d "$EC" ]; then
 else
   echo "missing=1"
 fi
+# RAPL energy is root-only; the helper samples it over 0.5 s and prints cpu_uw=.
+cpu_power() {
+  [ -x /usr/local/bin/msi-ec-control ] && sudo -n /usr/local/bin/msi-ec-control cpu-power 2>/dev/null | grep -E '^cpu_uw=[0-9]+$'
+}
 power_only() {
-  for h in /sys/class/hwmon/hwmon*; do
-    [ "$(r $h/name)" = amdgpu ] && [ "$(r $h/power1_label)" = PPT ] && echo "cpu_uw=$(r $h/power1_input)"
-  done
+  cpu_power
   command -v nvidia-smi >/dev/null && nvidia-smi --query-gpu=power.draw,enforced.power.limit --format=csv,noheader,nounits 2>/dev/null \
     | head -1 | awk -F', *' '{print "gpu_w="$1; print "gpu_limit="$2}'
 }
@@ -25,10 +27,8 @@ set -- $(head -1 /proc/stat); shift; t2=0; for v; do t2=$((t2+v)); done; i2=$(( 
 dt=$((t2-t1)); [ $dt -gt 0 ] && echo "cpu_pct=$(( (100*(dt-(i2-i1)))/dt ))"
 echo "threads=$(nproc)"; echo "cores=$(lscpu -p=core 2>/dev/null | grep -v '^#' | sort -u | wc -l)"
 echo "load=$(cut -d' ' -f1 /proc/loadavg)"
-# CPU package power: amdgpu hwmon "PPT" (whole APU socket), microwatts
-for h in /sys/class/hwmon/hwmon*; do
-  [ "$(r $h/name)" = amdgpu ] && [ "$(r $h/power1_label)" = PPT ] && echo "cpu_uw=$(r $h/power1_input)"
-done
+# CPU package power (RAPL, includes the integrated GPU)
+cpu_power
 # Fan RPM from msi-wmi-platform (fan1 = CPU, fan2 = GPU)
 for h in /sys/class/hwmon/hwmon*; do
   [ "$(r $h/name)" = msi_wmi_platform ] && { echo "cpu_rpm=$(r $h/fan1_input)"; echo "gpu_rpm=$(r $h/fan2_input)"; }
