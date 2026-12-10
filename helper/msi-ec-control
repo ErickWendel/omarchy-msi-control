@@ -1,0 +1,24 @@
+#!/bin/bash
+# Narrow root helper for the MSI Control Omarchy plugin.
+# Only accepts fixed values; writes only msi-ec's shift_mode, fan_mode and cooler_boost.
+set -eu
+EC=/sys/devices/platform/msi-ec
+[ -d "$EC" ] || { echo "msi-ec not loaded" >&2; exit 3; }
+case "${1:-}" in
+  profile)
+    case "${2:-}" in
+      performance) shift_mode=turbo;   fan_mode=auto ;;
+      balanced)    shift_mode=comfort; fan_mode=auto ;;
+      silent)      shift_mode=comfort; fan_mode=silent ;;
+      battery)     shift_mode=eco;     fan_mode=auto ;;
+      *) echo "usage: $0 profile performance|balanced|silent|battery" >&2; exit 2 ;;
+    esac
+    echo "$shift_mode" > "$EC/shift_mode"
+    echo "$fan_mode"   > "$EC/fan_mode" ;;
+  cooler-boost)
+    case "${2:-}" in
+      on|off) echo "$2" > "$EC/cooler_boost" ;;
+      *) echo "usage: $0 cooler-boost on|off" >&2; exit 2 ;;
+    esac ;;
+  *) echo "usage: $0 profile <name> | cooler-boost on|off" >&2; exit 2 ;;
+esac

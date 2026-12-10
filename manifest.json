@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "erickwendel.msi-control",
+  "name": "MSI Control",
+  "version": "1.0.0",
+  "author": "erickwendel",
+  "description": "Switch MSI performance profiles and Cooler Boost through msi-ec, with CPU/GPU temperatures and fan speeds",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "MSI Control",
+    "description": "MSI performance profile, Cooler Boost, temperatures and fans",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}
