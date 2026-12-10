@@ -2,6 +2,8 @@
 
 An [Omarchy](https://omarchy.org) bar widget for MSI laptops that switches performance profiles through the [msi-ec](https://github.com/BeardOverflow/msi-ec) kernel driver, without MSI Center or MControlCenter.
 
+<img src="screenshot.png" alt="MSI Control card" width="380" align="right">
+
 The bar shows the current CPU + GPU power draw and an icon for the active profile. Click it for a card with:
 
 - **Profiles:** Performance, Balanced, Silent and Battery (the same register values MSI Center writes)
