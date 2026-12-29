@@ -35,8 +35,8 @@ for h in /sys/class/hwmon/hwmon*; do
 done
 # NVIDIA GPU
 if command -v nvidia-smi >/dev/null; then
-  nvidia-smi --query-gpu=utilization.gpu,power.draw,clocks.gr,memory.used,memory.total,enforced.power.limit,name --format=csv,noheader,nounits 2>/dev/null \
-    | head -1 | awk -F', *' '{print "gpu_pct="$1; print "gpu_w="$2; print "gpu_clk="$3; print "vram_used="$4; print "vram_total="$5; print "gpu_limit="$6; n=$7; sub(/^NVIDIA (GeForce )?/,"",n); sub(/ Laptop GPU$/,"",n); print "gpu_name=" n}'
+  nvidia-smi --query-gpu=utilization.gpu,power.draw,clocks.gr,memory.used,memory.total,enforced.power.limit,clocks.max.gr,name --format=csv,noheader,nounits 2>/dev/null \
+    | head -1 | awk -F', *' '{print "gpu_pct="$1; print "gpu_w="$2; print "gpu_clk="$3; print "vram_used="$4; print "vram_total="$5; print "gpu_limit="$6; if ($7+0 > 0) print "gpu_load=" int($1*$3/$7 + 0.5); else print "gpu_load=" $1; n=$8; sub(/^NVIDIA (GeForce )?/,"",n); sub(/ Laptop GPU$/,"",n); print "gpu_name=" n}'
 fi
 # AMD integrated GPU (drives the internal display)
 for c in /sys/class/drm/card[0-9]*; do

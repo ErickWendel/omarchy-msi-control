@@ -291,9 +291,9 @@ BarWidget {
       }
       MetricBar {
         label: strings.t("gauge.dgpu").arg(root.s.gpu_name || "NVIDIA").arg(root.fmt(root.n("gpu_t")))
-        valueText: strings.t("gpuValueMem").arg(root.fmt(root.n("gpu_clk"))).arg(root.fmt(root.n("gpu_pct")))
+        valueText: strings.t("gpuValueMem").arg(root.fmt(root.n("gpu_clk"))).arg(root.fmt(root.n("gpu_load")))
           .arg(root.fmt(root.n("vram_used") / 1024, 1)).arg(root.fmt(root.n("vram_total") / 1024, 1))
-        fraction: Math.max(0, root.n("gpu_pct")) / 100
+        fraction: Math.max(0, root.n("gpu_load")) / 100
       }
       MetricBar {
         visible: root.n("igpu_pct") >= 0
