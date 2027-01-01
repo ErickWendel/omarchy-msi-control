@@ -54,6 +54,7 @@ Remove the helper with `helper/uninstall.sh`.
   Silent and Battery limit the NVIDIA GPU to 80 W.
 - **Why not the `amdgpu` PPT sensor?** On the Ryzen 9 8940HX it doesn't track the CPU cores: under an all-core load in Performance it read less than at idle and occasionally dropped to single digits. RAPL is accurate.
 - **Silent** holds the fans quiet and throttles the CPU hard under load.
+- **A sleeping NVIDIA GPU stays asleep.** `nvidia-smi` powers the GPU up, so while the driver reports it runtime-suspended (hybrid laptops with nothing using it) the widget shows 0 W instead of calling it.
 - **Fan RPM** assumes fan 1 is the CPU fan and fan 2 the GPU fan (`msi_wmi_platform` hwmon).
 - On the A8WIG, switching profiles in MControlCenter made the built-in keyboard drop and repeat keys; switching through msi-ec as this widget does didn't.
 
