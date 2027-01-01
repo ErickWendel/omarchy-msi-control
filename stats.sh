@@ -13,8 +13,17 @@ fi
 cpu_power() {
   [ -x /usr/local/bin/msi-ec-control ] && sudo -n /usr/local/bin/msi-ec-control cpu-power 2>/dev/null | grep -E '^cpu_uw=[0-9]+$'
 }
+# nvidia-smi powers a sleeping NVIDIA GPU up, and this runs every 5 seconds, so
+# it would never sleep. Read the driver's runtime status instead (no wake-up).
+nvidia_asleep() {
+  for d in /sys/bus/pci/drivers/nvidia/0000:*; do
+    [ "$(r "$d/power/runtime_status")" = suspended ] && return 0
+  done
+  return 1
+}
 power_only() {
   cpu_power
+  if nvidia_asleep; then echo "gpu_w=0"; echo "gpu_off=1"; return; fi
   command -v nvidia-smi >/dev/null && nvidia-smi --query-gpu=power.draw,enforced.power.limit --format=csv,noheader,nounits 2>/dev/null \
     | head -1 | awk -F', *' '{print "gpu_w="$1; print "gpu_limit="$2}'
 }
@@ -33,8 +42,10 @@ cpu_power
 for h in /sys/class/hwmon/hwmon*; do
   [ "$(r $h/name)" = msi_wmi_platform ] && { echo "cpu_rpm=$(r $h/fan1_input)"; echo "gpu_rpm=$(r $h/fan2_input)"; }
 done
-# NVIDIA GPU
-if command -v nvidia-smi >/dev/null; then
+# NVIDIA GPU (left asleep when it is)
+if nvidia_asleep; then
+  echo "gpu_w=0"; echo "gpu_pct=0"; echo "gpu_load=0"; echo "gpu_clk=0"; echo "gpu_off=1"
+elif command -v nvidia-smi >/dev/null; then
   nvidia-smi --query-gpu=utilization.gpu,power.draw,clocks.gr,memory.used,memory.total,enforced.power.limit,clocks.max.gr,name --format=csv,noheader,nounits 2>/dev/null \
     | head -1 | awk -F', *' '{print "gpu_pct="$1; print "gpu_w="$2; print "gpu_clk="$3; print "vram_used="$4; print "vram_total="$5; print "gpu_limit="$6; if ($7+0 > 0) print "gpu_load=" int($1*$3/$7 + 0.5); else print "gpu_load=" $1; n=$8; sub(/^NVIDIA (GeForce )?/,"",n); sub(/ Laptop GPU$/,"",n); print "gpu_name=" n}'
 fi
